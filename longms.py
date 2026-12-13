@@ -3,15 +3,6 @@ import pymupdf
 doc = pymupdf.open("assets/chemmcqms1.pdf")
 out = open("output.txt", "wb")
 
-
-for page in doc:
-    for i in page.search_for("1"):
-        out.write(str(i).encode("utf8"))
-        out.write("\n".encode("utf8"))
-
-out.close()
-
-
 counter = 1
 found = True
 
