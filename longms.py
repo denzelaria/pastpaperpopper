@@ -78,7 +78,7 @@ while counter_2 < len(question_numbers):
             upload_cf(f"assets/output/{prefix}-q{id:02d}.png")
     except Exception as e:
         print(e)
-        pix = page.get_pixmap(clip=pymupdf.Rect(question_number_rect.x0-5, question_number_rect.y0, 550, 776))
+        pix = page.get_pixmap(clip=pymupdf.Rect(question_number_rect.x0-5, question_number_rect.y0, 550, 729))
     
     counter_2 += 1
     id += 1

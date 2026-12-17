@@ -43,7 +43,7 @@ while counter_2 < len(question_numbers):
             upload_cf(f"assets/output/{prefix}-q{id:02d}.png")
         else:
             pix_add_list = []
-            original_pix = page.get_pixmap(clip=pymupdf.Rect(question_number_rect.x0 - 5, question_number_rect.y0 - 5, 570, 776)) # no neighbour
+            original_pix = page.get_pixmap(clip=pymupdf.Rect(question_number_rect.x0 - 5, question_number_rect.y0 - 5, 570, 729)) # no neighbour
             pix_add_list.append(original_pix)
             if question_numbers[counter_2+1]["page"]-1 != question_number["page"]:
                 for i in range(question_number["page"], question_numbers[counter_2+1]["page"]-1):
@@ -76,7 +76,7 @@ while counter_2 < len(question_numbers):
             upload_cf(f"assets/output/{prefix}-q{id:02d}.png")
     except Exception as e:
         print(e)
-        pix = page.get_pixmap(clip=pymupdf.Rect(question_number_rect.x0 - 5, question_number_rect.y0 - 5, 570, 776)) # no neighbour
+        pix = page.get_pixmap(clip=pymupdf.Rect(question_number_rect.x0 - 5, question_number_rect.y0 - 5, 570, 729)) # no neighbour
         pix.save(f"assets/output/{prefix}-q{id:02d}.png")
         upload_cf(f"assets/output/{prefix}-q{id:02d}.png")
     counter_2 += 1
