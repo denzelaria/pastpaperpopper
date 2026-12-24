@@ -10,7 +10,9 @@ prefix = sys.argv[2]
 
 doc = pymupdf.open(pdf_path)
 # out = open("output.txt", "wb")
-
+for page in doc:
+    page.set_rotation(0)
+    
 counter = 1
 found = True
 
@@ -40,21 +42,21 @@ while counter_2 < len(question_numbers):
     
     try:
         if question_numbers[counter_2+1]["page"] == question_number["page"]:
-            pix = page.get_pixmap(clip=pymupdf.Rect(question_number_rect.x0-5, question_number_rect.y0-5, 550, question_numbers[counter_2+1]["rect"].y0-10))
+            pix = page.get_pixmap(clip=pymupdf.Rect(question_number_rect.x0-5, question_number_rect.y0, 550, question_numbers[counter_2+1]["rect"].y0))
             pix.save(f"assets/output/{prefix}-q{id:02d}.png")
             upload_cf(f"assets/output/{prefix}-q{id:02d}.png")
         else:
             pix_add_list = []
-            original_pix = page.get_pixmap(clip=pymupdf.Rect(question_number_rect.x0-5, question_number_rect.y0, 550, 530))
+            original_pix = page.get_pixmap(clip=pymupdf.Rect(question_number_rect.x0-5, question_number_rect.y0, 550, page.mediabox.y1))
             pix_add_list.append(original_pix)
-            if question_numbers[2+1]["page"]-1 != question_number["page"]:
+            if question_numbers[counter_2+1]["page"]-1 != question_number["page"]:
                 for i in range(question_number["page"], question_numbers[counter_2+1]["page"]-1):
                     page_i = doc[i]
-                    pix_add = page_i.get_pixmap(clip=pymupdf.Rect(question_number_rect.x0-5, 50, 550, 530))
+                    pix_add = page_i.get_pixmap(clip=pymupdf.Rect(question_number_rect.x0-5, 50, 550, page_i.mediabox.y1))
                     pix_add_list.append(pix_add)
             if question_numbers[counter_2+1]["rect"].y0 > 65:
                 page_i = doc[question_numbers[counter_2+1]["page"]-1]
-                pix_add = page_i.get_pixmap(clip=pymupdf.Rect(question_number_rect.x0-5, 50, 570, question_numbers[counter_2+1]["rect"].y0-10))
+                pix_add = page_i.get_pixmap(clip=pymupdf.Rect(question_number_rect.x0-5, 50, 570, question_numbers[counter_2+1]["rect"].y0))
                 pix_add_list.append(pix_add)
                         
             total_height = 0
@@ -77,8 +79,23 @@ while counter_2 < len(question_numbers):
             merged_img.save(f"assets/output/{prefix}-q{id:02d}.png")
             upload_cf(f"assets/output/{prefix}-q{id:02d}.png")
     except Exception as e:
-        print(e)
-        pix = page.get_pixmap(clip=pymupdf.Rect(question_number_rect.x0-5, question_number_rect.y0, 550, 729))
+        try:
+            print("LONG MS error:"+str(e))
+            pix = page.get_pixmap(clip=pymupdf.Rect(question_number_rect.x0-5, question_number_rect.y0, 550, page.mediabox.y1))
+            pix.save(f"assets/output/{prefix}-q{id:02d}.png")
+            upload_cf(f"assets/output/{prefix}-q{id:02d}.png")
+        except:
+            print("big error")
+            print(f"prefix: {prefix}")
+            print(f"  question: q{id}")
+            print(f"  cur_page: {question_number['page']}, page_num: {question_number['page']}, "
+                f"page_rect: {page.rect}")
+            print(f"  cur_y0: {question_number_rect.y0}, cur_x0: {question_number_rect.x0}")
+            print(f"  page_y1: {page.mediabox.y1}, page_y0: {page.rect.y0}")
+            print(f"  page_width: {page.rect.width}, page_height: {page.rect.height}")
+            print(f"  rotation: {page.rotation}")
+            print(f"  number of question_numbers: {len(question_numbers)}")
+            print(f"  counter_2: {counter_2}")
     
     counter_2 += 1
     id += 1

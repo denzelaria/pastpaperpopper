@@ -55,10 +55,18 @@ for key in qp_keys:
     q_num      = int(parts[8].lstrip("q").replace(".png", ""))
 
     cur.execute("""
-        INSERT INTO ppq (level, board, subject, paper_number, year,
-                         session, version, question_number, image_key)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (level, board, subject, paper_num, year, session, version, q_num, key))
+        SELECT 1 FROM ppq
+        WHERE level = ? AND board = ? AND subject = ?
+          AND paper_number = ? AND year = ? AND session = ?
+          AND version = ? AND question_number = ?
+    """, (level, board, subject, paper_num, year, session, version, q_num))
+
+    if cur.fetchone() is None:
+        cur.execute("""
+            INSERT INTO ppq (level, board, subject, paper_number, year,
+                             session, version, question_number, image_key)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (level, board, subject, paper_num, year, session, version, q_num, key))
 
 for key in ms_keys:
     parts = key.split("/")

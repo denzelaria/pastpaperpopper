@@ -75,7 +75,7 @@ while counter_2 < len(question_numbers):
             merged_img.save(f"assets/output/{prefix}-q{id:02d}.png")
             upload_cf(f"assets/output/{prefix}-q{id:02d}.png")
     except Exception as e:
-        print(e)
+        print("LONG QP error:"+str(e))
         pix = page.get_pixmap(clip=pymupdf.Rect(question_number_rect.x0 - 5, question_number_rect.y0 - 5, 570, 729)) # no neighbour
         pix.save(f"assets/output/{prefix}-q{id:02d}.png")
         upload_cf(f"assets/output/{prefix}-q{id:02d}.png")
