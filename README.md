@@ -1,2 +1,8 @@
-# pastpaperpopper
-Past paper question by question segmentation
+---
+title: PastPaperPopper
+emoji: 🐳
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+---
