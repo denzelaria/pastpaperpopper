@@ -1,4 +1,5 @@
 import sqlite3
+import psycopg
 import os
 import json
 import boto3
@@ -39,13 +40,14 @@ s3 = boto3.client(
 )
 
 def generate_worksheet(subject, topics, db_path="questions.db"):
-    con = sqlite3.connect(db_path)
+    #con = sqlite3.connect(DB_PATH)
+    con = psycopg.connect(os.getenv("POSTGRE_KEY"))
     cur = con.cursor()
-    conditions = " OR ".join(["topics LIKE ?"] * len(topics))
+    conditions = " OR ".join(["topics LIKE %s"] * len(topics))
     params = [f'%"{t}"%' for t in topics]
     cur.execute(
         f"SELECT id, subject, paper_number, year, question_number, topics, "
-        f"image_key, answer_key FROM ppq WHERE subject = ? AND ({conditions})",
+        f"image_key, answer_key FROM ppq WHERE subject = %s AND ({conditions})",
         [subject] + params,
     )
     rows = cur.fetchall()

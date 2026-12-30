@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse, JSONResponse
 from worksheet import generate_worksheet
 import sqlite3, json
+import psycopg
 
 app = FastAPI()
 

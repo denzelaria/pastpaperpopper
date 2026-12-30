@@ -1,4 +1,5 @@
 import sqlite3
+import psycopg
 from ai_mod import ai_topics
 import os
 from dotenv import load_dotenv
@@ -25,7 +26,8 @@ s3 = boto3.client(
     ),
 )
 
-con = sqlite3.connect("questions.db")
+#con = sqlite3.connect(DB_PATH)
+con = psycopg.connect(os.getenv("POSTGRE_KEY"))
 cur = con.cursor()
 
 selection = input(":")
@@ -41,14 +43,14 @@ if selection == "check":
     con.close()
 
 elif selection == "ai":
-    cur.execute("SELECT id, image_key, subject FROM ppq WHERE topics IS NULL LIMIT 10")
+    cur.execute("SELECT id, image_key, subject FROM ppq WHERE topics IS NULL LIMIT 30")
     for row_id, image_key, subject in cur.fetchall():
         resp = s3.get_object(Bucket="pastpaperpopper-images", Key=image_key)
         img_bytes = resp["Body"].read()
         try:
             topics = ai_topics(img_bytes, subject)
             cur.execute(
-                "UPDATE ppq SET topics = ?, status = 'classified' WHERE id = ?",
+                "UPDATE ppq SET topics = %s, status = 'classified' WHERE id = %s",
                 (json.dumps(topics), row_id),
             )
             time.sleep(10)

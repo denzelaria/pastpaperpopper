@@ -3,6 +3,7 @@ import os
 from botocore.config import Config
 from dotenv import load_dotenv
 import sqlite3
+import psycopg
 
 load_dotenv()
 r2_account_id = os.getenv("R2_ACCOUNT_ID")
@@ -19,7 +20,8 @@ s3 = boto3.client(
             response_checksum_validation="when_required",
         ),
 )
-con = sqlite3.connect("questions.db")
+#con = sqlite3.connect(DB_PATH)
+con = psycopg.connect(os.getenv("POSTGRE_KEY"))
 cur = con.cursor()
 
 qp_keys = []
@@ -56,16 +58,16 @@ for key in qp_keys:
 
     cur.execute("""
         SELECT 1 FROM ppq
-        WHERE level = ? AND board = ? AND subject = ?
-          AND paper_number = ? AND year = ? AND session = ?
-          AND version = ? AND question_number = ?
+        WHERE level = %s AND board = %s AND subject = %s
+          AND paper_number = %s AND year = %s AND session = %s
+          AND version = %s AND question_number = %s
     """, (level, board, subject, paper_num, year, session, version, q_num))
 
     if cur.fetchone() is None:
         cur.execute("""
             INSERT INTO ppq (level, board, subject, paper_number, year,
                              session, version, question_number, image_key)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
         """, (level, board, subject, paper_num, year, session, version, q_num, key))
 
 for key in ms_keys:
@@ -81,10 +83,10 @@ for key in ms_keys:
 
     cur.execute("""
         UPDATE ppq
-        SET answer_key = ?
-        WHERE level = ? AND board = ? AND subject = ?
-          AND paper_number = ? AND year = ? AND session = ?
-          AND version = ? AND question_number = ?
+        SET answer_key = %s
+        WHERE level = %s AND board = %s AND subject = %s
+          AND paper_number = %s AND year = %s AND session = %s
+          AND version = %s AND question_number = %s
     """, (key, level, board, subject, paper_num, year, session, version, q_num))
 
 con.commit()

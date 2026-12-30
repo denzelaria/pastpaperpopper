@@ -1,8 +1,9 @@
 import sqlite3
-
+import psycopg
 DB_PATH = "questions.db"
 
-con = sqlite3.connect(DB_PATH)
+#con = sqlite3.connect(DB_PATH)
+con = psycopg.connect(os.getenv("POSTGRE_KEY"))
 cur = con.cursor()
 
 cur.execute("""
